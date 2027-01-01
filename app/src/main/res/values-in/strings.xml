@@ -1,0 +1,21 @@
+<resources>
+    <string name="app_name">Cuplik</string>
+    <string name="service_description">Mengambil satu screenshot dan mencari gambar di layar, hanya saat kamu menekan tile Cuplik. Tidak ada yang keluar dari HP: app ini tidak punya izin internet.</string>
+    <string name="status_on">Aksesibilitas aktif. Tambahkan tile Cuplik ke control center, lalu tekan dari app mana saja.</string>
+    <string name="status_off">Aktifkan Cuplik di Aksesibilitas dulu.\n\nKalau tombolnya abu-abu: buka Info app, tekan titik tiga, pilih \"Izinkan setelan terbatas\", lalu coba lagi.</string>
+    <string name="open_accessibility">Buka Aksesibilitas</string>
+    <string name="open_app_info">Buka Info app</string>
+    <string name="copy_report">Salin laporan tes</string>
+    <string name="clear_report">Kosongkan laporan</string>
+    <string name="report_note">Laporan berisi waktu proses, nama paket app, dan jenis tampilan. Teks dan gambar di layar tidak pernah dicatat.</string>
+    <string name="hint">Lingkari area, atau tap gambar</string>
+    <string name="not_found">Gambar tidak terdeteksi, lingkari areanya.</string>
+    <string name="copy_image">Copy gambar</string>
+    <string name="copy_text">Copy teks</string>
+    <string name="share">Share</string>
+    <string name="close">Tutup</string>
+    <string name="copy">Salin</string>
+    <string name="copied">Tersalin</string>
+    <string name="reading">Membaca teks…</string>
+    <string name="failed">Gagal: %1$s</string>
+</resources>

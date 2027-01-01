@@ -1,0 +1,16 @@
+.gradle/
+build/
+local.properties
+.idea/
+*.iml
+.DS_Store
+
+# Signing keys
+*.jks
+*.keystore
+keystore.properties
+
+# Local agent notes
+CLAUDE.md
+AGENTS.md
+.claude/

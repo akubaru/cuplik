@@ -1,0 +1,21 @@
+<resources>
+    <string name="app_name">Cuplik</string>
+    <string name="service_description">Takes one screenshot and finds the images on screen, only when you tap the Cuplik tile. Nothing leaves your phone: the app has no internet permission.</string>
+    <string name="status_on">Accessibility is on. Add the Cuplik tile to your control center, then tap it from any app.</string>
+    <string name="status_off">Turn on Cuplik in Accessibility first.\n\nIf the switch is greyed out: open App info, tap the three dots, choose \"Allow restricted settings\", then try again.</string>
+    <string name="open_accessibility">Open Accessibility</string>
+    <string name="open_app_info">Open App info</string>
+    <string name="copy_report">Copy test report</string>
+    <string name="clear_report">Clear report</string>
+    <string name="report_note">The report holds timings, app package names and view types. It never holds screen text or images.</string>
+    <string name="hint">Circle an area, or tap an image</string>
+    <string name="not_found">No image detected here. Circle the area instead.</string>
+    <string name="copy_image">Copy image</string>
+    <string name="copy_text">Copy text</string>
+    <string name="share">Share</string>
+    <string name="close">Close</string>
+    <string name="copy">Copy</string>
+    <string name="copied">Copied</string>
+    <string name="reading">Reading text…</string>
+    <string name="failed">Failed: %1$s</string>
+</resources>
