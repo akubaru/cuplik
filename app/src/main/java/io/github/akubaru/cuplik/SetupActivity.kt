@@ -29,6 +29,8 @@ class SetupActivity : Activity() {
     private lateinit var serviceOn: View
     private lateinit var serviceOff: List<View>
     private lateinit var blocked: View
+    private lateinit var onDemandOn: View
+    private lateinit var onDemandOff: List<View>
     private var report: TextView? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -60,6 +62,23 @@ class SetupActivity : Activity() {
                 },
             )
 
+            addTitle(R.string.bank_title)
+            onDemandOn = addText(R.string.bank_on).apply {
+                setTextColor(getColor(R.color.success))
+                typeface = Typeface.DEFAULT_BOLD
+            }
+            onDemandOff = listOf(
+                addText(R.string.bank_body),
+                addText(OnDemandService.grantCommand(context)).apply {
+                    typeface = Typeface.MONOSPACE
+                    textSize = 13f
+                    setTextIsSelectable(true)
+                },
+                addButton(R.string.copy_command) {
+                    copy(OnDemandService.grantCommand(this@SetupActivity))
+                },
+            )
+
             addTitle(R.string.step_tile)
             addText(R.string.step_tile_body)
             if (Build.VERSION.SDK_INT >= 33) addButton(R.string.add_tile, ::requestTile)
@@ -84,10 +103,14 @@ class SetupActivity : Activity() {
     }
 
     private fun refresh() {
-        val on = isServiceEnabled()
+        val onDemand = OnDemandService.isAvailable(this)
+        if (onDemand) CuplikAccessibilityService.instance?.turnOffIfOnDemand()
+        onDemandOn.show(onDemand)
+        onDemandOff.forEach { it.show(!onDemand) }
+        val on = onDemand || isServiceEnabled()
         serviceOn.show(on)
         serviceOff.forEach { it.show(!on) }
-        blocked.show(!on && isAdvancedProtectionOn())
+        blocked.show(isAdvancedProtectionOn())
         report?.text = TestReport.read(this)
     }
 
@@ -112,9 +135,7 @@ class SetupActivity : Activity() {
     private fun LinearLayout.addReport() {
         addText(R.string.report_note)
         addButton(R.string.copy_report) {
-            getSystemService(ClipboardManager::class.java).setPrimaryClip(
-                ClipData.newPlainText("Cuplik", TestReport.read(this@SetupActivity))
-            )
+            copy(TestReport.read(this@SetupActivity))
         }
         addButton(R.string.clear_report) {
             TestReport.clear(this@SetupActivity)
@@ -126,6 +147,9 @@ class SetupActivity : Activity() {
         }.also(::addView)
     }
 
+    private fun copy(text: String) = getSystemService(ClipboardManager::class.java)
+        .setPrimaryClip(ClipData.newPlainText("Cuplik", text))
+
     private fun View.show(visible: Boolean) {
         visibility = if (visible) View.VISIBLE else View.GONE
     }
@@ -136,8 +160,10 @@ class SetupActivity : Activity() {
         setPadding(0, paddingBottom * 2, 0, paddingBottom)
     }
 
-    private fun LinearLayout.addText(label: Int) = TextView(context).apply {
-        setText(label)
+    private fun LinearLayout.addText(label: Int) = addText(getString(label))
+
+    private fun LinearLayout.addText(label: String) = TextView(context).apply {
+        text = label
         textSize = 16f
         setPadding(0, 0, 0, (10 * resources.displayMetrics.density).toInt())
     }.also(::addView)

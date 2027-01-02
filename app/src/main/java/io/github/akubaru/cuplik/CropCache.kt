@@ -21,6 +21,12 @@ object CropCache {
         dir(context).deleteRecursively()
     }
 
+    /** Covers alarms lost to a reboot. */
+    fun clearExpired(context: Context) {
+        val oldest = System.currentTimeMillis() - LIFETIME_MILLIS
+        if (dir(context).listFiles().orEmpty().any { it.lastModified() < oldest }) clear(context)
+    }
+
     fun store(context: Context, crop: Bitmap): Uri {
         clear(context)
         // Replaces the alarm of the previous crop, so a new crop gets its full hour.
@@ -46,7 +52,6 @@ object CropCache {
     }
 }
 
-/** Alarms do not survive a reboot; the service also clears the cache when it starts. */
 class CropExpiryReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) = CropCache.clear(context)
 }

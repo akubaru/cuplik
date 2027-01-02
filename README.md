@@ -9,6 +9,16 @@ Open source Android app: tap a control center tile, circle part of the screen, t
 - Uses an accessibility service to take the screenshot, only when you tap the tile
 - Keeps the last crop in private cache for about an hour, so you can paste it
 
+## Banking apps
+
+Some banking apps refuse to run while any accessibility service is on. Cuplik can keep its service off and switch it on only during a capture. Grant this once per install, from a computer with [adb](https://developer.android.com/tools/releases/platform-tools):
+
+```
+adb shell pm grant io.github.akubaru.cuplik android.permission.WRITE_SECURE_SETTINGS
+```
+
+The permission lets an app change protected system settings. Cuplik uses it only to switch its own accessibility service on and off.
+
 ## Build
 
 Needs JDK 21 and the Android SDK.

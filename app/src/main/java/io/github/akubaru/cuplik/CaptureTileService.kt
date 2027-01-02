@@ -9,6 +9,7 @@ import android.service.quicksettings.TileService
 
 class CaptureTileService : TileService() {
     override fun onStartListening() {
+        CropCache.clearExpired(this)
         qsTile?.apply {
             state = Tile.STATE_INACTIVE
             updateTile()
@@ -16,12 +17,16 @@ class CaptureTileService : TileService() {
     }
 
     override fun onClick() {
-        val service = CuplikAccessibilityService.instance
         when {
-            service == null -> openSetup()
-            isLocked -> unlockAndRun { service.capture() }
-            else -> service.capture()
+            CuplikAccessibilityService.instance == null && !OnDemandService.isAvailable(this) ->
+                openSetup()
+            isLocked -> unlockAndRun(::capture)
+            else -> capture()
         }
+    }
+
+    private fun capture() {
+        CuplikAccessibilityService.instance?.capture() ?: OnDemandService.start(this)
     }
 
     @SuppressLint("StartActivityAndCollapseDeprecated")

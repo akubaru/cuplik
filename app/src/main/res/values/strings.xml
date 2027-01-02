@@ -25,6 +25,11 @@
     <string name="greyed">Switch greyed out? Open App info, tap the three dots, choose \"Allow restricted settings\", then try again.</string>
     <string name="advanced_protection">Advanced Protection is on. Android blocks Cuplik while it is active.</string>
     <string name="add_tile">Add tile</string>
-    <string name="done">On</string>
+    <string name="done">Ready</string>
     <string name="close_symbol" translatable="false">✕</string>
+    <string name="bank_title">Banking app refuses to open?</string>
+    <string name="bank_body">Some banking apps stop working while any accessibility service is on. Cuplik can switch itself on only while you use it, then off again. This needs one command from a computer, once per install:</string>
+    <string name="bank_on">Cuplik is off until you tap the tile, and switches itself off afterwards.</string>
+    <string name="copy_command">Copy command</string>
+    <string name="service_timeout">Cuplik could not switch itself on. Try again.</string>
 </resources>

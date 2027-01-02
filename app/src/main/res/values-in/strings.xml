@@ -25,5 +25,10 @@
     <string name="greyed">Tombolnya abu-abu? Buka Info app, tekan titik tiga, pilih \"Izinkan setelan terbatas\", lalu coba lagi.</string>
     <string name="advanced_protection">Perlindungan Lanjutan sedang aktif. Android memblokir Cuplik selama fitur itu menyala.</string>
     <string name="add_tile">Tambah tile</string>
-    <string name="done">Aktif</string>
+    <string name="done">Siap</string>
+    <string name="bank_title">M-banking tidak bisa dibuka?</string>
+    <string name="bank_body">Sebagian app bank berhenti bekerja selama ada layanan Aksesibilitas yang aktif. Cuplik bisa menyala hanya saat dipakai, lalu mati lagi. Caranya jalankan satu perintah dari komputer, sekali tiap kali app dipasang:</string>
+    <string name="bank_on">Cuplik mati sampai kamu menekan tile, lalu mati lagi sendiri setelah dipakai.</string>
+    <string name="copy_command">Salin perintah</string>
+    <string name="service_timeout">Cuplik gagal menyala. Coba lagi.</string>
 </resources>

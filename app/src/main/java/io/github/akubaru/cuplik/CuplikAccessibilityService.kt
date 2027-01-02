@@ -24,7 +24,15 @@ class CuplikAccessibilityService : AccessibilityService() {
 
     override fun onServiceConnected() {
         instance = this
-        CropCache.clear(this)
+        CropCache.clearExpired(this)
+        when {
+            OnDemandService.isPending -> {
+                TestReport.add(this, "\nservice on in ${OnDemandService.finishStart()}ms")
+                capture()
+            }
+            // Left on by a crash or a reboot in the middle of a capture.
+            OnDemandService.isAvailable(this) -> turnOffIfOnDemand()
+        }
     }
 
     override fun onAccessibilityEvent(event: AccessibilityEvent?) = Unit
@@ -46,6 +54,14 @@ class CuplikAccessibilityService : AccessibilityService() {
         shutDown()
         worker.shutdown()
         super.onDestroy()
+    }
+
+    /** In on-demand mode the service lives only as long as one capture. */
+    fun turnOffIfOnDemand() {
+        if (busy || overlay != null || !OnDemandService.isAvailable(this)) return
+        instance = null
+        disableSelf()
+        TestReport.add(this, "service off")
     }
 
     private fun shutDown() {
@@ -125,8 +141,10 @@ class CuplikAccessibilityService : AccessibilityService() {
     private fun showOverlay(bitmap: Bitmap, finder: ImageNodeFinder?, images: List<ImageCandidate>) {
         busy = false
         if (instance !== this) return
-        overlay = OverlayController(this, worker, bitmap, finder, images) { overlay = null }
-            .also { it.show() }
+        overlay = OverlayController(this, worker, bitmap, finder, images) {
+            overlay = null
+            turnOffIfOnDemand()
+        }.also { it.show() }
     }
 
     private fun fail(reason: String) {
@@ -134,6 +152,7 @@ class CuplikAccessibilityService : AccessibilityService() {
         main.post {
             busy = false
             Toast.makeText(this, getString(R.string.failed, reason), Toast.LENGTH_LONG).show()
+            turnOffIfOnDemand()
         }
     }
 
