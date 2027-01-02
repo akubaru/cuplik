@@ -2,11 +2,12 @@
 
 Open source Android app: tap a control center tile, circle part of the screen, then copy or share it without saving a screenshot to your gallery.
 
-**Status:** early prototype, not ready for daily use.
+**Status:** working towards 1.0 beta 1. Tapping an image to select it and copying text are still prototype-only.
 
 - Android 11 or newer
 - No internet permission, no analytics
-- Uses an accessibility service to take the screenshot and find images on screen, only when you tap the tile
+- Uses an accessibility service to take the screenshot, only when you tap the tile
+- Keeps the last crop in private cache for about an hour, so you can paste it
 
 ## Build
 

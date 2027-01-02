@@ -97,6 +97,10 @@ class CuplikAccessibilityService : AccessibilityService() {
                 try {
                     val bitmap = result.toBitmap()
                     val shotMillis = SystemClock.elapsedRealtime() - start
+                    if (!BuildConfig.PROTOTYPE) {
+                        main.post { showOverlay(bitmap, null, emptyList()) }
+                        return
+                    }
                     val snapshot = NodeReader.read(windows)
                     val nodeMillis = SystemClock.elapsedRealtime() - start - shotMillis
                     val finder = ImageNodeFinder(
@@ -118,7 +122,7 @@ class CuplikAccessibilityService : AccessibilityService() {
         })
     }
 
-    private fun showOverlay(bitmap: Bitmap, finder: ImageNodeFinder, images: List<ImageCandidate>) {
+    private fun showOverlay(bitmap: Bitmap, finder: ImageNodeFinder?, images: List<ImageCandidate>) {
         busy = false
         if (instance !== this) return
         overlay = OverlayController(this, worker, bitmap, finder, images) { overlay = null }

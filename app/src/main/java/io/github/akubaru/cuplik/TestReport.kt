@@ -12,6 +12,7 @@ object TestReport {
 
     @Synchronized
     fun add(context: Context, line: String) {
+        if (!BuildConfig.PROTOTYPE) return
         val text = (prefs(context).getString("text", "") + line + "\n").takeLast(MAX_CHARS)
         prefs(context).edit().putString("text", text).apply()
     }

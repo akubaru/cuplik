@@ -1,14 +1,11 @@
 <resources>
     <string name="app_name">Cuplik</string>
-    <string name="service_description">Mengambil satu screenshot dan mencari gambar di layar, hanya saat kamu menekan tile Cuplik. Tidak ada yang keluar dari HP: app ini tidak punya izin internet.</string>
-    <string name="status_on">Aksesibilitas aktif. Tambahkan tile Cuplik ke control center, lalu tekan dari app mana saja.</string>
-    <string name="status_off">Aktifkan Cuplik di Aksesibilitas dulu.\n\nKalau tombolnya abu-abu: buka Info app, tekan titik tiga, pilih \"Izinkan setelan terbatas\", lalu coba lagi.</string>
+    <string name="service_description">Mengambil satu screenshot, hanya saat kamu menekan tile Cuplik. Tidak ada yang keluar dari HP: app ini tidak punya izin internet.</string>
     <string name="open_accessibility">Buka Aksesibilitas</string>
     <string name="open_app_info">Buka Info app</string>
     <string name="copy_report">Salin laporan tes</string>
     <string name="clear_report">Kosongkan laporan</string>
     <string name="report_note">Laporan berisi waktu proses, nama paket app, dan jenis tampilan. Teks dan gambar di layar tidak pernah dicatat.</string>
-    <string name="hint">Lingkari area, atau tap gambar</string>
     <string name="not_found">Gambar tidak terdeteksi, lingkari areanya.</string>
     <string name="copy_image">Copy gambar</string>
     <string name="copy_text">Copy teks</string>
@@ -18,4 +15,15 @@
     <string name="copied">Tersalin</string>
     <string name="reading">Membaca teks…</string>
     <string name="failed">Gagal: %1$s</string>
+    <string name="hint">Lingkari area</string>
+    <string name="hint_tap">Lingkari area, atau tap gambar</string>
+    <string name="intro">Tekan tile Cuplik, lingkari bagian layar, lalu copy atau share. Tidak ada yang masuk galeri.</string>
+    <string name="step_service">1. Aktifkan Aksesibilitas</string>
+    <string name="step_service_body">Cuplik memakai Aksesibilitas untuk mengambil satu screenshot saat kamu menekan tile. Cuplik tidak membaca atau merekam hal lain, dan tidak punya akses internet.</string>
+    <string name="step_tile">2. Tambahkan tile</string>
+    <string name="step_tile_body">Tambahkan Cuplik ke control center. Bisa juga manual: buka control center, tekan edit, lalu seret Cuplik ke dalamnya.</string>
+    <string name="greyed">Tombolnya abu-abu? Buka Info app, tekan titik tiga, pilih \"Izinkan setelan terbatas\", lalu coba lagi.</string>
+    <string name="advanced_protection">Perlindungan Lanjutan sedang aktif. Android memblokir Cuplik selama fitur itu menyala.</string>
+    <string name="add_tile">Tambah tile</string>
+    <string name="done">Aktif</string>
 </resources>

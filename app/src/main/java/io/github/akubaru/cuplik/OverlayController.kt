@@ -9,11 +9,15 @@ import android.content.Intent
 import android.content.IntentFilter
 import android.graphics.Bitmap
 import android.graphics.Color
+import android.graphics.Insets
 import android.graphics.PixelFormat
+import android.graphics.drawable.GradientDrawable
+import android.net.Uri
 import android.os.Build
 import android.os.Handler
 import android.os.Looper
 import android.os.SystemClock
+import android.util.TypedValue
 import android.view.ContextThemeWrapper
 import android.view.Gravity
 import android.view.KeyEvent
@@ -22,7 +26,6 @@ import android.view.ViewGroup.LayoutParams.MATCH_PARENT
 import android.view.ViewGroup.LayoutParams.WRAP_CONTENT
 import android.view.WindowInsets
 import android.view.WindowManager
-import android.widget.Button
 import android.widget.EditText
 import android.widget.FrameLayout
 import android.widget.LinearLayout
@@ -37,17 +40,20 @@ class OverlayController(
     private val service: AccessibilityService,
     private val worker: ExecutorService,
     private val screen: Bitmap,
-    private val finder: ImageNodeFinder,
+    private val finder: ImageNodeFinder?,
     private val images: List<ImageCandidate>,
     private val onClosed: () -> Unit,
-) {
+) : SelectionView.Listener {
     private val context =
         ContextThemeWrapper(service, android.R.style.Theme_DeviceDefault_DayNight)
     private val windowManager = service.getSystemService(WindowManager::class.java)
     private val main = Handler(Looper.getMainLooper())
     private val density = service.resources.displayMetrics.density
+    private val defaultHint = if (finder == null) R.string.hint else R.string.hint_tap
     private var selection: Box? = null
+    private var safe = Insets.NONE
     private var closed = false
+    private var editorPanel: LinearLayout? = null
 
     private val screenOff = object : BroadcastReceiver() {
         override fun onReceive(context: Context, intent: Intent) = close()
@@ -83,35 +89,50 @@ class OverlayController(
         }
     }
 
-    private val message = TextView(context).apply {
+    private val selectionView = SelectionView(context, screen, images, this)
+
+    // Not clickable, so strokes can start underneath the hint.
+    private val hint = TextView(context).apply {
         setTextColor(Color.WHITE)
-        setText(R.string.hint)
-        setPadding(dp(12), dp(8), dp(12), dp(8))
+        setText(defaultHint)
+        setPadding(dp(16), dp(10), dp(16), dp(10))
+        background = pill()
     }
-    private val actions = LinearLayout(context)
-    private val panel = LinearLayout(context).apply {
-        orientation = LinearLayout.VERTICAL
-        setBackgroundColor(0xE6202124.toInt())
-        setPadding(dp(8), dp(8), dp(8), dp(8))
-        // Keeps touches on the panel from starting a new selection.
+    private val closeButton = barButton(R.string.close_symbol) { close() }.apply {
+        contentDescription = service.getString(R.string.close)
+        background = pill()
+    }
+    private val bar = LinearLayout(context).apply {
+        background = pill()
         isClickable = true
+        visibility = View.INVISIBLE
     }
 
     fun show() {
+        root.addView(selectionView, FrameLayout.LayoutParams(MATCH_PARENT, MATCH_PARENT))
         root.addView(
-            SelectionView(context, screen, images, ::onStroke, ::onTap),
-            FrameLayout.LayoutParams(MATCH_PARENT, MATCH_PARENT),
+            hint,
+            FrameLayout.LayoutParams(
+                WRAP_CONTENT, WRAP_CONTENT, Gravity.TOP or Gravity.CENTER_HORIZONTAL
+            ),
         )
-        panel.addView(message)
-        panel.addView(actions)
-        root.addView(panel, FrameLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT, Gravity.BOTTOM))
+        root.addView(
+            closeButton, FrameLayout.LayoutParams(dp(48), dp(48), Gravity.TOP or Gravity.END)
+        )
+        root.addView(bar, FrameLayout.LayoutParams(WRAP_CONTENT, WRAP_CONTENT))
         showActions()
+        bar.addOnLayoutChangeListener { _, _, _, _, _, _, _, _, _ -> placeBar() }
+
         root.setOnApplyWindowInsetsListener { _, insets ->
-            val bars = insets.getInsets(
-                WindowInsets.Type.systemBars() or WindowInsets.Type.displayCutout() or
-                    WindowInsets.Type.ime()
+            safe = insets.getInsets(
+                WindowInsets.Type.systemBars() or WindowInsets.Type.displayCutout()
             )
-            panel.setPadding(dp(8) + bars.left, dp(8), dp(8) + bars.right, dp(8) + bars.bottom)
+            val keyboard = insets.getInsets(WindowInsets.Type.ime()).bottom
+            hint.translationY = (safe.top + dp(12)).toFloat()
+            closeButton.translationY = (safe.top + dp(8)).toFloat()
+            closeButton.translationX = -(safe.right + dp(8)).toFloat()
+            editorPanel?.setPadding(dp(8), dp(8), dp(8), dp(8) + maxOf(safe.bottom, keyboard))
+            placeBar()
             insets
         }
         val params = WindowManager.LayoutParams(
@@ -121,6 +142,7 @@ class OverlayController(
                 WindowManager.LayoutParams.FLAG_HARDWARE_ACCELERATED,
             PixelFormat.OPAQUE,
         ).apply {
+            title = service.getString(R.string.app_name)
             layoutInDisplayCutoutMode =
                 WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_ALWAYS
             fitInsetsTypes = 0
@@ -137,13 +159,22 @@ class OverlayController(
         onClosed()
     }
 
-    private fun onStroke(box: Box?) {
-        selection = box
-        message.setText(R.string.hint)
-        showActions()
+    override fun onTouchStart() {
+        bar.visibility = View.INVISIBLE
+        hint.visibility = View.INVISIBLE
+        closeButton.visibility = View.INVISIBLE
     }
 
-    private fun onTap(x: Int, y: Int): Box? {
+    override fun onSelected(box: Box?) {
+        selection = box
+        closeButton.visibility = if (box == null) View.VISIBLE else View.INVISIBLE
+        hint.visibility = if (box == null) View.VISIBLE else View.INVISIBLE
+        bar.visibility = if (box == null) View.INVISIBLE else View.VISIBLE
+        placeBar()
+    }
+
+    override fun onTap(x: Int, y: Int): Box? {
+        if (finder == null) return null
         val hit = finder.pick(images, x, y)
         TestReport.add(
             service,
@@ -151,35 +182,68 @@ class OverlayController(
             else "tap: ${hit.confidence} ${hit.className.substringAfterLast('.')} " +
                 "${hit.box.width}x${hit.box.height}",
         )
-        selection = hit?.box
-        message.setText(if (hit == null) R.string.not_found else R.string.hint)
-        showActions()
+        hint.setText(if (hit == null) R.string.not_found else defaultHint)
         return hit?.box
     }
 
     private fun showActions() {
-        actions.removeAllViews()
-        if (selection != null) {
-            addAction(R.string.copy_image) { withCrop("copy image") { copyImage(it) } }
-            addAction(R.string.copy_text) { readText() }
-            addAction(R.string.share) { withCrop("share") { share(it) } }
-        }
-        addAction(R.string.close) { close() }
+        bar.addView(barButton(R.string.copy_image) { withCrop("copy image", ::copyImage) })
+        if (BuildConfig.PROTOTYPE) bar.addView(barButton(R.string.copy_text, ::readText))
+        bar.addView(barButton(R.string.share) { withCrop("share", ::share) })
+        bar.addView(
+            barButton(R.string.close_symbol) { close() }
+                .apply { contentDescription = service.getString(R.string.close) }
+        )
     }
 
-    private fun addAction(label: Int, action: () -> Unit) {
-        val button = Button(context).apply {
-            setText(label)
-            maxLines = 2
-            setOnClickListener { action() }
+    private fun placeBar() {
+        val box = selection ?: return
+        if (bar.width == 0 || root.width == 0) return
+        val gap = dp(14)
+        val centered = (box.left + box.right) / 2 - bar.width / 2
+        val minX = safe.left + dp(8)
+        val maxX = root.width - safe.right - dp(8) - bar.width
+        bar.translationX = centered.coerceIn(minX, maxOf(minX, maxX)).toFloat()
+        bar.translationY = BarPlacement.top(
+            box, bar.height, gap, safe.top, root.height - safe.bottom
+        ).toFloat()
+    }
+
+    private fun barButton(label: Int, action: () -> Unit) = TextView(context).apply {
+        setText(label)
+        setTextColor(Color.WHITE)
+        textSize = 15f
+        gravity = Gravity.CENTER
+        minHeight = dp(48)
+        minWidth = dp(48)
+        setPadding(dp(14), 0, dp(14), 0)
+        val ripple = TypedValue()
+        context.theme.resolveAttribute(
+            android.R.attr.selectableItemBackgroundBorderless, ripple, true
+        )
+        setBackgroundResource(ripple.resourceId)
+        accessibilityDelegate = ButtonRole
+        setOnClickListener { action() }
+    }
+
+    private object ButtonRole : View.AccessibilityDelegate() {
+        override fun onInitializeAccessibilityNodeInfo(
+            host: View, info: android.view.accessibility.AccessibilityNodeInfo,
+        ) {
+            super.onInitializeAccessibilityNodeInfo(host, info)
+            info.className = "android.widget.Button"
         }
-        actions.addView(button, LinearLayout.LayoutParams(0, WRAP_CONTENT, 1f))
+    }
+
+    private fun pill() = GradientDrawable().apply {
+        setColor(0xF0202124.toInt())
+        cornerRadius = 24 * density
     }
 
     private fun crop(box: Box) = Bitmap.createBitmap(screen, box.left, box.top, box.width, box.height)
 
     /** Writes the crop in the background, then runs [use] on the main thread. */
-    private fun withCrop(label: String, use: (android.net.Uri) -> Unit) {
+    private fun withCrop(label: String, use: (Uri) -> Unit) {
         val box = selection ?: return
         runInBackground({
             val start = SystemClock.elapsedRealtime()
@@ -195,11 +259,11 @@ class OverlayController(
         }
     }
 
-    private fun copyImage(uri: android.net.Uri) {
+    private fun copyImage(uri: Uri) {
         setClip(ClipData.newUri(service.contentResolver, "Cuplik", uri))
     }
 
-    private fun share(uri: android.net.Uri) {
+    private fun share(uri: Uri) {
         val send = Intent(Intent.ACTION_SEND).apply {
             type = "image/png"
             putExtra(Intent.EXTRA_STREAM, uri)
@@ -211,11 +275,11 @@ class OverlayController(
         )
     }
 
+    // Prototype only until beta 3.
     private fun readText() {
         val box = selection ?: return
-        message.setText(R.string.reading)
-        actions.removeAllViews()
-        addAction(R.string.close) { close() }
+        hint.setText(R.string.reading)
+        hint.visibility = View.VISIBLE
         runInBackground({
             val result = OcrEngine.read(service, crop(box))
             TestReport.add(
@@ -229,19 +293,27 @@ class OverlayController(
     }
 
     private fun showText(result: OcrResult) {
+        hint.visibility = View.INVISIBLE
+        bar.visibility = View.INVISIBLE
         val editor = EditText(context).apply {
             setText(result.text)
             setTextColor(Color.WHITE)
             maxLines = 8
         }
-        message.text = "${result.initMillis + result.readMillis} ms"
-        panel.addView(editor, 1, LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT))
-        actions.removeAllViews()
-        addAction(R.string.copy) {
-            setClip(ClipData.newPlainText("Cuplik", editor.text.toString()))
-            close()
+        val panel = LinearLayout(context).apply {
+            orientation = LinearLayout.VERTICAL
+            setBackgroundColor(0xF0202124.toInt())
+            isClickable = true
+            addView(editor, LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT))
+            addView(barButton(R.string.copy) {
+                setClip(ClipData.newPlainText("Cuplik", editor.text.toString()))
+                close()
+            })
+            addView(barButton(R.string.close) { close() })
         }
-        addAction(R.string.close) { close() }
+        editorPanel = panel
+        root.addView(panel, FrameLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT, Gravity.BOTTOM))
+        root.requestApplyInsets()
     }
 
     private fun setClip(clip: ClipData) {
@@ -253,8 +325,8 @@ class OverlayController(
     }
 
     private fun <T> runInBackground(work: () -> T, done: (T) -> Unit) {
-        root.findViewWithTag<View>(SelectionView.TAG)?.isEnabled = false
-        for (i in 0 until actions.childCount - 1) actions.getChildAt(i).isEnabled = false
+        selectionView.isEnabled = false
+        for (i in 0 until bar.childCount - 1) bar.getChildAt(i).isEnabled = false
         worker.execute {
             val result = runCatching(work)
             main.post {

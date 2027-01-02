@@ -1,14 +1,11 @@
 <resources>
     <string name="app_name">Cuplik</string>
-    <string name="service_description">Takes one screenshot and finds the images on screen, only when you tap the Cuplik tile. Nothing leaves your phone: the app has no internet permission.</string>
-    <string name="status_on">Accessibility is on. Add the Cuplik tile to your control center, then tap it from any app.</string>
-    <string name="status_off">Turn on Cuplik in Accessibility first.\n\nIf the switch is greyed out: open App info, tap the three dots, choose \"Allow restricted settings\", then try again.</string>
+    <string name="service_description">Takes one screenshot, only when you tap the Cuplik tile. Nothing leaves your phone: the app has no internet permission.</string>
     <string name="open_accessibility">Open Accessibility</string>
     <string name="open_app_info">Open App info</string>
     <string name="copy_report">Copy test report</string>
     <string name="clear_report">Clear report</string>
     <string name="report_note">The report holds timings, app package names and view types. It never holds screen text or images.</string>
-    <string name="hint">Circle an area, or tap an image</string>
     <string name="not_found">No image detected here. Circle the area instead.</string>
     <string name="copy_image">Copy image</string>
     <string name="copy_text">Copy text</string>
@@ -18,4 +15,16 @@
     <string name="copied">Copied</string>
     <string name="reading">Reading text…</string>
     <string name="failed">Failed: %1$s</string>
+    <string name="hint">Circle an area</string>
+    <string name="hint_tap">Circle an area, or tap an image</string>
+    <string name="intro">Tap the Cuplik tile, circle part of the screen, then copy or share it. Nothing is added to your gallery.</string>
+    <string name="step_service">1. Turn on accessibility</string>
+    <string name="step_service_body">Cuplik uses accessibility to take one screenshot when you tap the tile. It does not read or record anything else, and it has no internet access.</string>
+    <string name="step_tile">2. Add the tile</string>
+    <string name="step_tile_body">Add Cuplik to your control center. You can also do it by hand: open the control center, tap edit, then drag Cuplik in.</string>
+    <string name="greyed">Switch greyed out? Open App info, tap the three dots, choose \"Allow restricted settings\", then try again.</string>
+    <string name="advanced_protection">Advanced Protection is on. Android blocks Cuplik while it is active.</string>
+    <string name="add_tile">Add tile</string>
+    <string name="done">On</string>
+    <string name="close_symbol" translatable="false">✕</string>
 </resources>
